@@ -187,7 +187,8 @@ describe('siteSelectorGroups', () => {
     expect(withFavicon.style.getPropertyValue('--sitegroups-favicon')).toBe('url("data:image/png;base64,AAAA")');
 
     const withoutFavicon = ul.querySelector<HTMLElement>('a[data-sitegroups-id="1"]')!;
-    expect(withoutFavicon.style.getPropertyValue('--sitegroups-favicon')).toContain('data:image/svg+xml');
+    // no variable: the stylesheet shows its neutral globe
+    expect(withoutFavicon.style.getPropertyValue('--sitegroups-favicon')).toBe('');
 
     const allWebsites = ul.querySelector<HTMLElement>('a[href^="?module=MultiSites"]')!;
     expect(allWebsites.style.getPropertyValue('--sitegroups-favicon')).toBe('');

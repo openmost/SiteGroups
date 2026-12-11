@@ -12,10 +12,11 @@ declare(strict_types=1);
 namespace Piwik\Plugins\SiteGroups;
 
 use Piwik\Container\StaticContainer;
+use Piwik\Plugins\SiteGroups\Settings\IniConfig;
 
 class Tasks extends \Piwik\Plugin\Tasks
 {
-    // a run stops after this many seconds, the rest of the queue waits for the next hour
+    // a run also stops after this many seconds, whatever [SiteGroups] favicon_batch_size says
     public const TIME_BUDGET = 120;
 
     public function schedule()
@@ -32,6 +33,6 @@ class Tasks extends \Piwik\Plugin\Tasks
             return;
         }
 
-        StaticContainer::get(FaviconProvider::class)->processQueue(PHP_INT_MAX, self::TIME_BUDGET);
+        StaticContainer::get(FaviconProvider::class)->processQueue(IniConfig::getFaviconBatchSize(), self::TIME_BUDGET);
     }
 }

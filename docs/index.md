@@ -36,7 +36,7 @@ The SiteGroups General settings recall this limit with its current value.
 
 The website selector shows the favicon of each website. Turn it off with **Display website favicons** in *Administration > System > General settings > SiteGroups*.
 
-Matomo fetches the favicons in the background, never while a user waits. When the plugin is activated every website is queued, and so is every website added later: the next hourly scheduled task fetches them one after the other, for 2 minutes per run at most, the rest waits for the next hour. The website selector also asks for the favicons of the rows on screen in a single request and queues the missing or expired ones. Favicons are fetched from the website URL (the icon declared by the home page, otherwise `/favicon.ico`). Until then, and for websites without a favicon, a neutral globe is shown. Favicons are kept for 30 days, a missing favicon is retried after a day. The browsers of your users never contact the tracked websites or a third party service, and the favicons of collapsed groups are not requested until the group is opened.
+Matomo fetches the favicons in the background, never while a user waits. When the plugin is activated or updated every website is queued, and so is every website added later: the next hourly scheduled task fetches them one after the other, 200 websites or 2 minutes per run at most, the rest waits for the next hour. The website selector also asks for the favicons of the rows on screen in a single request and queues the missing or expired ones. Only websites and intranets get a favicon, roll-ups and mobile apps show a dedicated icon. Favicons are fetched from the website URL (the icon declared by the home page, otherwise `/favicon.ico`). Until then, and for websites without a favicon, a neutral globe is shown. Favicons are kept for 30 days, a missing favicon is retried after a day. A website that does not answer, answers with an error or takes more than 5 seconds simply keeps the globe: the task logs nothing above debug level, so it never fails or slows down the archiving cron. The browsers of your users never contact the tracked websites or a third party service, and the favicons of collapsed groups are not requested until the group is opened.
 
 To fetch the favicons right away (after adding many websites for example):
 
@@ -47,6 +47,17 @@ To fetch the favicons right away (after adding many websites for example):
 ```
 
 The task and the command do nothing while **Display website favicons** is off.
+
+On an instance where websites are rarely added, contact the websites less often, or process larger batches on a large instance, in the optional `[SiteGroups]` section of the Matomo configuration:
+
+```ini
+; config/config.ini.php
+[SiteGroups]
+favicon_refresh_days = 30   ; days a favicon is kept before the website is contacted again
+favicon_batch_size = 200    ; websites contacted per hourly run at most (a run also stops after 2 minutes)
+```
+
+A new `favicon_refresh_days` applies to the favicons fetched from then on. An invalid value falls back to its default.
 
 Matomo only fetches favicons from public addresses. A website hosted on a private network shows a neutral globe, unless its IP range is allowed in the Matomo configuration:
 

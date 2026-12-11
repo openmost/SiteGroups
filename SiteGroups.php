@@ -9,10 +9,8 @@
 
 namespace Piwik\Plugins\SiteGroups;
 
-use Piwik\Access;
 use Piwik\Container\StaticContainer;
 use Piwik\Option;
-use Piwik\Plugins\SitesManager\API as SitesManagerAPI;
 
 class SiteGroups extends \Piwik\Plugin
 {
@@ -36,10 +34,7 @@ class SiteGroups extends \Piwik\Plugin
         LegacySettingsMigration::run();
 
         // the next hourly task run fetches every favicon, so the selector shows them from the start
-        $idSites = Access::doAsSuperUser(function () {
-            return SitesManagerAPI::getInstance()->getAllSitesId();
-        });
-        StaticContainer::get(FaviconProvider::class)->queue($idSites);
+        StaticContainer::get(FaviconProvider::class)->queueAllSites();
     }
 
     public function uninstall()

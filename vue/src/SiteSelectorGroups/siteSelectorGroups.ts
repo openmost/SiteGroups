@@ -97,18 +97,16 @@ function areSiteIdsDisplayed(): boolean {
   return !!(Matomo as unknown as SiteGroupsGlobals).siteGroupsSiteIds;
 }
 
-// neutral globe for the websites without a reachable favicon, readable on light and dark themes
-const PLACEHOLDER_FAVICON = `data:image/svg+xml,${encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="#8a8f99" stroke-width="1.2">'
-  + '<circle cx="8" cy="8" r="6.4"/><path d="M1.6 8h12.8M8 1.6c1.8 1.9 2.6 4 2.6 6.4S9.8 12.5 8 14.4'
-  + 'M8 1.6C6.2 3.5 5.4 5.6 5.4 8s.8 4.5 2.6 6.4"/></svg>',
-)}`;
-
-// Set as a CSS variable read by the link ::before, so no node is added inside Vue's rows.
+// Set as a CSS variable read by the link ::before, so no node is added inside Vue's rows. Without
+// favicon the variable is removed and the stylesheet shows its neutral globe.
 function setFavicon(link: HTMLElement, favicon: string | null) {
-  const value = `url("${favicon || PLACEHOLDER_FAVICON}")`;
+  const value = favicon ? `url("${favicon}")` : '';
   if (link.style.getPropertyValue(FAVICON_PROPERTY) !== value) {
-    link.style.setProperty(FAVICON_PROPERTY, value);
+    if (value) {
+      link.style.setProperty(FAVICON_PROPERTY, value);
+    } else {
+      link.style.removeProperty(FAVICON_PROPERTY);
+    }
   }
 }
 

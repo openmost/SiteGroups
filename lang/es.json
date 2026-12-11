@@ -6,7 +6,7 @@
     "Ungrouped": "Sin grupo",
     "ToggleGroup": "Mostrar u ocultar los sitios web del grupo %s",
     "DisplayFavicons": "Mostrar los favicons de los sitios",
-    "DisplayFaviconsDescription": "Muestra el favicon de cada sitio delante de su nombre en el selector de sitios. Matomo obtiene los favicons desde las URL de los sitios y los conserva 30 días, los navegadores de sus usuarios nunca contactan con los sitios. Un sitio alojado en una red privada muestra su favicon cuando su rango de IP figura en [General] allowed_private_egress_ranges.",
+    "DisplayFaviconsDescription": "Muestra el favicon de cada sitio delante de su nombre en el selector de sitios. Matomo obtiene los favicons desde las URL de los sitios y los conserva %1$s días, los navegadores de sus usuarios nunca contactan con los sitios. Un sitio alojado en una red privada muestra su favicon cuando su rango de IP figura en [General] allowed_private_egress_ranges.",
     "DisplaySiteIds": "Mostrar los ID de los sitios",
     "DisplaySiteIdsDescription": "Muestra el ID de cada sitio al final de su fila en el selector de sitios.",
     "SelectorLimitNotice": "El selector de sitios muestra %1$s sitios sin búsqueda. Para mostrar más, defina site_selector_max_sites en la sección [General] de config/config.ini.php, por ejemplo site_selector_max_sites = 100."

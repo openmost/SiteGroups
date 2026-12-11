@@ -6,10 +6,12 @@
  */
 
 import { AjaxHelper } from 'CoreHome';
+import FaviconsStore from '../FaviconsStore/FaviconsStore';
 
 export interface SiteGroup {
   idsite: number;
   group: string;
+  icon?: string;
 }
 
 // Group of each website the user can view, keyed by idsite. Values are kept as stored (HTML
@@ -34,6 +36,9 @@ class SiteGroupsStore {
         const groups = new Map<string, string>();
         (Array.isArray(response) ? response : []).forEach((site) => {
           groups.set(`${site.idsite}`, site.group || '');
+          if (site.icon) {
+            FaviconsStore.set(`${site.idsite}`, site.icon);
+          }
         });
         this.groups = groups;
         return groups;

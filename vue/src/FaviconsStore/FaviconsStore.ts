@@ -24,6 +24,11 @@ class FaviconsStore {
     return this.favicons.has(idSite);
   }
 
+  // icons known without a request, the roll-up and mobile app icons sent with the groups
+  set(idSite: string, favicon: string): void {
+    this.favicons.set(idSite, favicon);
+  }
+
   get(idSite: string): string | null {
     return this.favicons.get(idSite) ?? null;
   }
