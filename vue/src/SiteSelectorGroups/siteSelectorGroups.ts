@@ -7,6 +7,7 @@
 
 import { Matomo, translate } from 'CoreHome';
 import SiteGroupsStore, { SiteGroupsMap } from '../SiteGroupsStore/SiteGroupsStore';
+import FaviconsStore from '../FaviconsStore/FaviconsStore';
 
 // Groups the websites listed by the core SiteSelector under collapsible headers.
 //
@@ -29,8 +30,13 @@ const ORDER_AFTER_SITES = 1000000;
 
 const EXPANDED_STORAGE_KEY = 'SiteGroups.expandedGroups';
 
+const FAVICONS_CLASS = 'sitegroups-favicons';
+const FAVICON_PROPERTY = '--sitegroups-favicon';
+const SITE_IDS_CLASS = 'sitegroups-ids';
+
 interface Row {
   li: HTMLElement;
+  link: HTMLElement | null;
   idSite: string;
   groupKey: string;
   groupLabel: string;
@@ -76,6 +82,34 @@ function getSiteId(li: HTMLElement): string | null {
 
   const match = href.match(/[?&#]idSite=(\d+)/);
   return match ? match[1] : null;
+}
+
+interface SiteGroupsGlobals {
+  siteGroupsFavicons?: boolean;
+  siteGroupsSiteIds?: boolean;
+}
+
+function areFaviconsDisplayed(): boolean {
+  return !!(Matomo as unknown as SiteGroupsGlobals).siteGroupsFavicons;
+}
+
+function areSiteIdsDisplayed(): boolean {
+  return !!(Matomo as unknown as SiteGroupsGlobals).siteGroupsSiteIds;
+}
+
+// neutral globe for the websites without a reachable favicon, readable on light and dark themes
+const PLACEHOLDER_FAVICON = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="#8a8f99" stroke-width="1.2">'
+  + '<circle cx="8" cy="8" r="6.4"/><path d="M1.6 8h12.8M8 1.6c1.8 1.9 2.6 4 2.6 6.4S9.8 12.5 8 14.4'
+  + 'M8 1.6C6.2 3.5 5.4 5.6 5.4 8s.8 4.5 2.6 6.4"/></svg>',
+)}`;
+
+// Set as a CSS variable read by the link ::before, so no node is added inside Vue's rows.
+function setFavicon(link: HTMLElement, favicon: string | null) {
+  const value = `url("${favicon || PLACEHOLDER_FAVICON}")`;
+  if (link.style.getPropertyValue(FAVICON_PROPERTY) !== value) {
+    link.style.setProperty(FAVICON_PROPERTY, value);
+  }
 }
 
 function decodeGroup(group: string): string {
@@ -184,6 +218,10 @@ function decorate(ul: HTMLElement, groupsBySite: SiteGroupsMap) {
   const headers = new Map<string, HTMLLIElement>();
   const rows: Row[] = [];
   const others: { li: HTMLElement, afterSites: boolean }[] = [];
+  const displayFavicons = areFaviconsDisplayed();
+  const missingFavicons: string[] = [];
+  ul.classList.toggle(FAVICONS_CLASS, displayFavicons);
+  ul.classList.toggle(SITE_IDS_CLASS, areSiteIdsDisplayed());
 
   Array.from(ul.children).forEach((child) => {
     const li = child as HTMLElement;
@@ -206,11 +244,13 @@ function decorate(ul: HTMLElement, groupsBySite: SiteGroupsMap) {
 
     const group = groupsBySite.get(idSite) || '';
     li.dataset.sitegroupsId = idSite;
-    // read by the stylesheet to show the website id before its name
-    li.querySelector('a.mtm-dropdownPanel__menuLink')?.setAttribute('data-sitegroups-id', idSite);
+    // read by the stylesheet to show the website id next to its name
+    const link = li.querySelector<HTMLElement>('a.mtm-dropdownPanel__menuLink');
+    link?.setAttribute('data-sitegroups-id', idSite);
 
     rows.push({
       li,
+      link,
       idSite,
       groupKey: group ? decodeGroup(group).toLocaleLowerCase() : UNGROUPED_KEY,
       groupLabel: group ? decodeGroup(group) : translate('SiteGroups_Ungrouped'),
@@ -281,6 +321,15 @@ function decorate(ul: HTMLElement, groupsBySite: SiteGroupsMap) {
       row.li.style.order = `${order}`;
       order += 1;
       row.li.toggleAttribute('data-sitegroups-collapsed', collapsed);
+
+      // favicons are only loaded for the rows on screen
+      if (displayFavicons && row.link && row.isVisible && !collapsed) {
+        if (FaviconsStore.has(row.idSite)) {
+          setFavicon(row.link, FaviconsStore.get(row.idSite));
+        } else {
+          missingFavicons.push(row.idSite);
+        }
+      }
     });
   });
 
@@ -293,6 +342,14 @@ function decorate(ul: HTMLElement, groupsBySite: SiteGroupsMap) {
 
   // our own changes must not trigger another decoration
   observer?.takeRecords();
+
+  if (missingFavicons.length) {
+    FaviconsStore.load(missingFavicons).then((loaded) => {
+      if (loaded) {
+        SiteGroupsStore.load().then((groupsMap) => decorate(ul, groupsMap));
+      }
+    });
+  }
 }
 
 function observeList(ul: HTMLElement) {

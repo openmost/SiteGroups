@@ -18,7 +18,7 @@ As soon as one website has a group, the website selector lists your websites und
 
 - groups are sorted by name, websites without a group are listed last under "Ungrouped",
 - each header shows the number of websites of the group, click it (or press Enter) to open or close the group,
-- the website id is displayed before each website name,
+- the favicon of each website is displayed before its name, and its id at the end of the row (**Display website favicons** and **Display website ids** in the General settings, both on by default),
 - with 10 websites or more, groups start collapsed except the group of the current website. The groups you open or close are remembered in your browser,
 - while searching, all groups are open. The search also matches group names.
 
@@ -28,6 +28,32 @@ The selector lists 15 websites by default, and 15 search results at most. With m
 ; config/config.ini.php
 [General]
 site_selector_max_sites = 100
+```
+
+The SiteGroups General settings recall this limit with its current value.
+
+### Website favicons
+
+The website selector shows the favicon of each website. Turn it off with **Display website favicons** in *Administration > System > General settings > SiteGroups*.
+
+Matomo fetches the favicons in the background, never while a user waits. When the plugin is activated every website is queued, and so is every website added later: the next hourly scheduled task fetches them one after the other, for 2 minutes per run at most, the rest waits for the next hour. The website selector also asks for the favicons of the rows on screen in a single request and queues the missing or expired ones. Favicons are fetched from the website URL (the icon declared by the home page, otherwise `/favicon.ico`). Until then, and for websites without a favicon, a neutral globe is shown. Favicons are kept for 30 days, a missing favicon is retried after a day. The browsers of your users never contact the tracked websites or a third party service, and the favicons of collapsed groups are not requested until the group is opened.
+
+To fetch the favicons right away (after adding many websites for example):
+
+```bash
+./console sitegroups:fetch-favicons          # the websites waiting for their favicon
+./console sitegroups:fetch-favicons --all    # every website
+./console sitegroups:fetch-favicons --all --limit=500   # in batches, on a very large instance
+```
+
+The task and the command do nothing while **Display website favicons** is off.
+
+Matomo only fetches favicons from public addresses. A website hosted on a private network shows a neutral globe, unless its IP range is allowed in the Matomo configuration:
+
+```ini
+; config/config.ini.php
+[General]
+allowed_private_egress_ranges[] = "10.0.0.0/8"
 ```
 
 ### All Websites dashboard

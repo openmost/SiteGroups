@@ -13,8 +13,10 @@ namespace Piwik\Plugins\SiteGroups;
 
 use Piwik\Access;
 use Piwik\Common;
+use Piwik\Container\StaticContainer;
 use Piwik\Db;
 use Piwik\Piwik;
+use Piwik\Site;
 
 /**
  * API for plugin SiteGroups.
@@ -26,6 +28,8 @@ use Piwik\Piwik;
  */
 class API extends \Piwik\Plugin\API
 {
+    public const MAX_FAVICON_SITES = 100;
+
     /**
      * Returns the group of every website the current user can view.
      *
@@ -52,5 +56,50 @@ class API extends \Piwik\Plugin\API
             'idsite' => (int) $row['idsite'],
             'group' => trim((string) $row['group']),
         ], $rows);
+    }
+
+    /**
+     * The stored favicons of the given websites, as data URIs the website selector shows before
+     * their names. No website is contacted here: the missing or expired favicons are queued and
+     * fetched by the SiteGroups scheduled task (or `./console sitegroups:fetch-favicons`).
+     *
+     * @param string $idSites comma separated website ids
+     * @return list<array{idsite: int, favicon: string|null, queued: bool}> `favicon` is null for a
+     *         website without a known favicon, and for every website when the setting is off.
+     */
+    public function getFavicons($idSites): array
+    {
+        Piwik::checkUserHasSomeViewAccess();
+
+        $ids = array_slice(array_unique(array_map('intval', Site::getIdSitesFromIdSitesString($idSites))), 0, self::MAX_FAVICON_SITES);
+        $ids = array_values(array_filter($ids, static function (int $idSite): bool {
+            return $idSite > 0 && Piwik::isUserHasViewAccess($idSite);
+        }));
+
+        $displayFavicons = StaticContainer::get(SystemSettings::class)->areFaviconsDisplayed();
+        $provider = StaticContainer::get(FaviconProvider::class);
+
+        $favicons = [];
+        $toQueue = [];
+        foreach ($ids as $idSite) {
+            $icon = null;
+            $queued = false;
+            if ($displayFavicons && !$provider->findStored($idSite, $icon)) {
+                $toQueue[] = $idSite;
+                $queued = true;
+            }
+
+            $favicons[] = [
+                'idsite' => $idSite,
+                'favicon' => $icon ? FaviconProvider::toDataUri($icon) : null,
+                'queued' => $queued,
+            ];
+        }
+
+        if ($toQueue) {
+            $provider->queue($toQueue);
+        }
+
+        return $favicons;
     }
 }

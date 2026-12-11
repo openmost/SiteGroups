@@ -96,23 +96,26 @@
     display: none !important;
   }
 
-  // website id before the name, in a fixed width so the names stay aligned
-  .mtm-dropdownPanel__menuLink[data-sitegroups-id]::before {
+  // ---- favicon before the name, id at the end of the row (General settings) ----
+  &.sitegroups-favicons .mtm-dropdownPanel__menuLink[data-sitegroups-id]::before {
+    content: '';
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin-right: 8px;
+    border-radius: 3px;
+    background: var(--sitegroups-favicon, none) center / 16px 16px no-repeat;
+  }
+
+  &.sitegroups-ids .mtm-dropdownPanel__menuLink[data-sitegroups-id]::after {
     content: attr(data-sitegroups-id);
     flex: none;
-    width: 32px;
-    margin-right: 8px;
-    border-radius: 9px;
-    background: @theme-color-background-base;
+    margin-left: auto;
+    padding-left: 8px;
     color: @theme-color-text-lighter;
     font-size: 11px;
     line-height: 18px;
-    text-align: center;
     font-variant-numeric: tabular-nums;
-  }
-
-  .mtm-dropdownPanel__menuLink[data-sitegroups-id]:hover::before {
-    background: @theme-color-background-contrast;
   }
 }
 
