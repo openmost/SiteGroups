@@ -36,6 +36,9 @@
     var COLLAPSE_DEFAULT_THRESHOLD = 10;
 
     var EXPANDED_STORAGE_KEY = 'SiteGroups.expandedGroups';
+    var FAVICONS_CLASS       = 'sitegroup-favicons';
+    var FAVICON_PROPERTY     = '--sitegroup-favicon';
+    var SITE_IDS_CLASS       = 'sitegroup-ids';
 
     function readExpandedGroups() {
         try {
@@ -196,6 +199,73 @@
         anchor.__sitegroupsStripped = anchor.innerHTML;
     }
 
+    function areFaviconsDisplayed() {
+        return !!(window.piwik && window.piwik.siteGroupsFavicons);
+    }
+
+    function areSiteIdsDisplayed() {
+        return !!(window.piwik && window.piwik.siteGroupsSiteIds);
+    }
+
+    // neutral globe for the websites without a reachable favicon, readable on light and dark themes
+    var PLACEHOLDER_FAVICON = 'data:image/svg+xml,' + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="#8a8f99" stroke-width="1.2">'
+        + '<circle cx="8" cy="8" r="6.4"/><path d="M1.6 8h12.8M8 1.6c1.8 1.9 2.6 4 2.6 6.4S9.8 12.5 8 14.4'
+        + 'M8 1.6C6.2 3.5 5.4 5.6 5.4 8s.8 4.5 2.6 6.4"/></svg>'
+    );
+
+    // Favicons of the websites shown so far, as data URIs (null: the website has none). They are
+    // requested in one API call for all the rows on screen, never one request per website.
+    var favicons       = {};
+    var faviconRequest = null;
+
+    // Set as a CSS variable read by the row ::before, so no node is added inside Vue's <li>.
+    function setFavicon(li, favicon) {
+        var value = 'url("' + (favicon || PLACEHOLDER_FAVICON) + '")';
+        if (li.style.getPropertyValue(FAVICON_PROPERTY) !== value) {
+            li.style.setProperty(FAVICON_PROPERTY, value);
+        }
+    }
+
+    // resolves true when new favicons are known, a single request runs at a time
+    function loadFavicons(idSites) {
+        if (faviconRequest) {
+            return faviconRequest.then(function () { return false; });
+        }
+
+        var missing = [];
+        idSites.forEach(function (idSite) {
+            if (!Object.prototype.hasOwnProperty.call(favicons, idSite) && missing.indexOf(idSite) === -1) {
+                missing.push(idSite);
+            }
+        });
+        if (!missing.length) {
+            return Promise.resolve(false);
+        }
+
+        var request = window.CoreHome && window.CoreHome.AjaxHelper && typeof window.CoreHome.AjaxHelper.fetch === 'function'
+            ? window.CoreHome.AjaxHelper.fetch({ method: 'SiteGroups.getFavicons', idSites: missing.join(','), filter_limit: '-1' })
+            : Promise.reject(new Error('AjaxHelper unavailable'));
+
+        faviconRequest = Promise.resolve(request).then(function (response) {
+            // a queued favicon is fetched in the background, it shows from the next page load
+            missing.forEach(function (idSite) { favicons[idSite] = null; });
+            (Array.isArray(response) ? response : []).forEach(function (site) {
+                favicons[String(site.idsite)] = site.favicon || null;
+            });
+            return true;
+        }, function () {
+            // websites without an answer keep the globe until the next page load
+            missing.forEach(function (idSite) { favicons[idSite] = null; });
+            return true;
+        }).then(function (loaded) {
+            faviconRequest = null;
+            return loaded;
+        });
+
+        return faviconRequest;
+    }
+
     function buildHeader(label, groupKey) {
         var li = document.createElement('li');
         li.className = HEADER_CLASS;
@@ -260,6 +330,10 @@
      */
     function decorate(ul, groupMap) {
         ul.classList.add('sitegroup-flex-host');
+        var displayFavicons = areFaviconsDisplayed();
+        ul.classList.toggle(FAVICONS_CLASS, displayFavicons);
+        ul.classList.toggle(SITE_IDS_CLASS, areSiteIdsDisplayed());
+        var missingFavicons = [];
 
         var children = Array.prototype.slice.call(ul.children);
         var items    = [];
@@ -337,6 +411,10 @@
         var activeGroup      = currentIdSite ? (groupMap[currentIdSite] || '') : null;
         var activeGroupKey   = activeGroup === null ? null : (activeGroup ? decodeGroup(activeGroup).toLowerCase() : UNGROUPED_KEY);
 
+        // headers are only worth it when at least one website has a group:
+        // without any group, no "Uncategorized" header and nothing to collapse
+        var showHeaders = groups.some(function (group) { return group.key !== UNGROUPED_KEY; });
+
         // Walk groups in display order, assigning a contiguous order range
         // so each header sits just above its rows.
         var orderCounter = 1;
@@ -348,7 +426,7 @@
 
             var pref = expandedGroups[grp.key];
             var collapsed;
-            if (searchActive) {
+            if (searchActive || !showHeaders) {
                 collapsed = false;
             } else if (typeof pref === 'boolean') {
                 collapsed = !pref;
@@ -357,29 +435,31 @@
                 collapsed = defaultCollapsed && grp.key !== activeGroupKey;
             }
 
-            var header = existingHeaders[grp.key];
-            if (!header) {
-                header = buildHeader(grp.label, grp.key);
-                ul.appendChild(header);
-            } else {
-                // Refresh label in case the canonical casing changed.
-                var labelEl = header.querySelector('.sitegroup-header-label');
-                if (labelEl && labelEl.textContent !== grp.label) {
-                    labelEl.textContent = grp.label;
-                    header.setAttribute('aria-label', translate('SiteGroups_ToggleGroup', grp.label, grp.label));
+            if (showHeaders) {
+                var header = existingHeaders[grp.key];
+                if (!header) {
+                    header = buildHeader(grp.label, grp.key);
+                    ul.appendChild(header);
+                } else {
+                    // Refresh label in case the canonical casing changed.
+                    var labelEl = header.querySelector('.sitegroup-header-label');
+                    if (labelEl && labelEl.textContent !== grp.label) {
+                        labelEl.textContent = grp.label;
+                        header.setAttribute('aria-label', translate('SiteGroups_ToggleGroup', grp.label, grp.label));
+                    }
                 }
+                var countEl = header.querySelector('.sitegroup-header-count');
+                if (countEl) {
+                    countEl.textContent = String(grp.items.length);
+                }
+                if (collapsed) {
+                    header.setAttribute('data-collapsed', '1');
+                } else {
+                    header.removeAttribute('data-collapsed');
+                }
+                header.style.order = String(orderCounter++);
+                delete existingHeaders[grp.key]; // mark as kept
             }
-            var countEl = header.querySelector('.sitegroup-header-count');
-            if (countEl) {
-                countEl.textContent = String(grp.items.length);
-            }
-            if (collapsed) {
-                header.setAttribute('data-collapsed', '1');
-            } else {
-                header.removeAttribute('data-collapsed');
-            }
-            header.style.order = String(orderCounter++);
-            delete existingHeaders[grp.key]; // mark as kept
 
             for (var m = 0; m < grp.items.length; m++) {
                 var node = grp.items[m].li;
@@ -388,6 +468,16 @@
                     node.setAttribute('data-sitegroup-hidden', '1');
                 } else {
                     node.removeAttribute('data-sitegroup-hidden');
+                }
+
+                // favicons are only loaded for the rows on screen (v-show hides the current website)
+                if (displayFavicons && !collapsed && node.style.display !== 'none') {
+                    var rowId = node.getAttribute('data-sitegroup-id');
+                    if (Object.prototype.hasOwnProperty.call(favicons, rowId)) {
+                        setFavicon(node, favicons[rowId]);
+                    } else {
+                        missingFavicons.push(rowId);
+                    }
                 }
             }
         }
@@ -400,6 +490,14 @@
                     ul.removeChild(stale);
                 }
             }
+        }
+
+        if (missingFavicons.length) {
+            loadFavicons(missingFavicons).then(function (loaded) {
+                if (loaded && typeof ul.__sitegroupsApply === 'function') {
+                    ul.__sitegroupsApply();
+                }
+            });
         }
 
         return true;

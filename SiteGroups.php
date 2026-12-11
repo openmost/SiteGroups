@@ -8,6 +8,11 @@
 
 namespace Piwik\Plugins\SiteGroups;
 
+use Piwik\Access;
+use Piwik\Container\StaticContainer;
+use Piwik\Option;
+use Piwik\Plugins\SitesManager\API as SitesManagerAPI;
+
 class SiteGroups extends \Piwik\Plugin
 {
     public function registerEvents()
@@ -20,6 +25,9 @@ class SiteGroups extends \Piwik\Plugin
             'AssetManager.getJavaScriptFiles' => 'getJsFiles',
             'AssetManager.getStylesheetFiles' => 'getStylesheetFiles',
             'Translate.getClientSideTranslationKeys' => 'getClientSideTranslationKeys',
+            'Template.jsGlobalVariables' => 'addJsGlobalVariables',
+            'SitesManager.deleteSite.end' => 'deleteSiteFavicon',
+            'SitesManager.addSite.end' => 'queueSiteFavicon',
         ];
     }
 
@@ -27,6 +35,12 @@ class SiteGroups extends \Piwik\Plugin
     {
         // an install reactivating the plugin may still hold the groups saved by SiteGroups 5.1 and older
         LegacySettingsMigration::run();
+
+        // the next hourly task run fetches every favicon, so the selector shows them from the start
+        $idSites = Access::doAsSuperUser(function () {
+            return SitesManagerAPI::getInstance()->getAllSitesId();
+        });
+        StaticContainer::get(FaviconProvider::class)->queue($idSites);
     }
 
     /**
@@ -46,6 +60,29 @@ class SiteGroups extends \Piwik\Plugin
                 $site['site_group'] = trim((string) ($site['group'] ?? ''));
             }
         }
+    }
+
+    public function uninstall()
+    {
+        FaviconProvider::deleteAll();
+    }
+
+    public function queueSiteFavicon($idSite)
+    {
+        StaticContainer::get(FaviconProvider::class)->queue([(int) $idSite]);
+    }
+
+    public function deleteSiteFavicon($idSite)
+    {
+        Option::delete(FaviconProvider::OPTION_PREFIX . (int) $idSite);
+    }
+
+    public function addJsGlobalVariables(&$out)
+    {
+        // read by the website selector: favicons before the website names, ids at the end of the rows
+        $settings = StaticContainer::get(SystemSettings::class);
+        $out .= 'piwik.siteGroupsFavicons = ' . ($settings->areFaviconsDisplayed() ? 'true' : 'false') . ";\n";
+        $out .= 'piwik.siteGroupsSiteIds = ' . ($settings->areSiteIdsDisplayed() ? 'true' : 'false') . ";\n";
     }
 
     public function getJsFiles(&$jsFiles)

@@ -4,7 +4,12 @@
         "GroupDescription": "Webseiten mit derselben Gruppe werden in der Webseiten-Auswahl und im Dashboard „Alle Webseiten“ zusammen aufgeführt. Wählen Sie eine bestehende Gruppe oder geben Sie eine neue ein; leer lassen, um diese Webseite keiner Gruppe zuzuordnen.",
         "GroupTooLong": "Der Gruppenname darf höchstens %s Zeichen lang sein.",
         "Ungrouped": "Ohne Gruppe",
-        "ToggleGroup": "Webseiten der Gruppe %s ein- oder ausblenden"
+        "ToggleGroup": "Webseiten der Gruppe %s ein- oder ausblenden",
+        "DisplayFavicons": "Favicons der Websites anzeigen",
+        "DisplayFaviconsDescription": "Zeigt das Favicon jeder Website vor ihrem Namen in der Website-Auswahl. Matomo lädt die Favicons von den URLs der Websites und speichert sie 30 Tage lang, die Browser Ihrer Nutzer kontaktieren die Websites nie. Eine Website in einem privaten Netzwerk zeigt ihr Favicon, sobald ihr IP-Bereich in [General] allowed_private_egress_ranges eingetragen ist.",
+        "DisplaySiteIds": "Website-IDs anzeigen",
+        "DisplaySiteIdsDescription": "Zeigt die ID jeder Website am Ende ihrer Zeile in der Website-Auswahl an.",
+        "SelectorLimitNotice": "Die Website-Auswahl zeigt ohne Suche %1$s Websites an. Um mehr anzuzeigen, setzen Sie site_selector_max_sites im Abschnitt [General] von config/config.ini.php, zum Beispiel site_selector_max_sites = 100."
     },
     "OpenmostCommunication": {
         "Dismiss": "Ausblenden",

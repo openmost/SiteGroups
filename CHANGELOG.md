@@ -1,5 +1,13 @@
 ## Changelog
 
+### v5.3.0
+
+- The website selector shows the favicon of each website before its name, the website id moves to the end of the row.
+- New General settings **Display website favicons** and **Display website ids**, both on by default.
+- The General settings show how many websites the selector lists without searching, and how to raise it with `site_selector_max_sites`.
+- No group header is shown while no website has a group.
+- Favicons are fetched by Matomo in the background: every website is queued at activation and when added, then fetched by an hourly scheduled task (2 minutes per run at most), or by the new command `./console sitegroups:fetch-favicons` (`--all`, `--idsite`, `--limit` to work in batches), then kept 30 days. Your users' browsers never contact the tracked websites, and the selector loads the favicons of the rows on screen in a single request. Private network addresses are refused unless allowed with `[General] allowed_private_egress_ranges`. Matomo 5.13.0 or later fetches the favicons, older versions show a neutral globe instead.
+
 ### v5.2.1
 
 - Documentation: how to list more than 15 websites in the website selector with the Matomo setting `site_selector_max_sites`, and the full list of website selector behaviors.

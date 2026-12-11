@@ -4,7 +4,12 @@
         "GroupDescription": "Websites in dezelfde groep worden samen weergegeven in de websitekiezer en in het dashboard Alle websites. Kies een bestaande groep of typ een nieuwe, laat leeg om deze website niet te groeperen.",
         "GroupTooLong": "De groepsnaam mag niet langer zijn dan %s tekens.",
         "Ungrouped": "Niet gegroepeerd",
-        "ToggleGroup": "De websites van de groep %s tonen of verbergen"
+        "ToggleGroup": "De websites van de groep %s tonen of verbergen",
+        "DisplayFavicons": "Favicons van websites tonen",
+        "DisplayFaviconsDescription": "Toont het favicon van elke website voor de naam in de websitekiezer. Matomo haalt de favicons op via de URL's van de websites en bewaart ze 30 dagen, de browsers van uw gebruikers maken nooit contact met de websites. Een website op een privénetwerk toont zijn favicon zodra het IP-bereik in [General] allowed_private_egress_ranges staat.",
+        "DisplaySiteIds": "Website-ID's tonen",
+        "DisplaySiteIdsDescription": "Toont de ID van elke website aan het einde van de regel in de websitekiezer.",
+        "SelectorLimitNotice": "De websitekiezer toont %1$s websites zonder te zoeken. Stel site_selector_max_sites in onder [General] in config/config.ini.php om er meer te tonen, bijvoorbeeld site_selector_max_sites = 100."
     },
     "OpenmostCommunication": {
         "Dismiss": "Sluiten",

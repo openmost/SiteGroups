@@ -4,7 +4,12 @@
         "GroupDescription": "Strony należące do tej samej grupy są wyświetlane razem w selektorze stron i na pulpicie Wszystkie strony. Wybierz istniejącą grupę lub wpisz nową, pozostaw puste, aby nie przypisywać tej strony do grupy.",
         "GroupTooLong": "Nazwa grupy nie może przekraczać %s znaków.",
         "Ungrouped": "Bez grupy",
-        "ToggleGroup": "Pokaż lub ukryj strony grupy %s"
+        "ToggleGroup": "Pokaż lub ukryj strony grupy %s",
+        "DisplayFavicons": "Wyświetlaj favicony witryn",
+        "DisplayFaviconsDescription": "Wyświetla favicon każdej witryny przed jej nazwą w selektorze witryn. Matomo pobiera favicony z adresów URL witryn i przechowuje je przez 30 dni, przeglądarki użytkowników nigdy nie łączą się z witrynami. Witryna w sieci prywatnej pokaże favicon, gdy jej zakres IP zostanie dodany do [General] allowed_private_egress_ranges.",
+        "DisplaySiteIds": "Pokaż identyfikatory stron",
+        "DisplaySiteIdsDescription": "Pokazuje identyfikator każdej strony na końcu jej wiersza w selektorze stron.",
+        "SelectorLimitNotice": "Selektor stron pokazuje %1$s stron bez wyszukiwania. Aby pokazać więcej, ustaw site_selector_max_sites w sekcji [General] pliku config/config.ini.php, na przykład site_selector_max_sites = 100."
     },
     "OpenmostCommunication": {
         "Dismiss": "Odrzuć",
