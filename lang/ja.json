@@ -6,7 +6,7 @@
         "Ungrouped": "グループなし",
         "ToggleGroup": "グループ %s のウェブサイトを表示 / 非表示",
         "DisplayFavicons": "サイトのファビコンを表示",
-        "DisplayFaviconsDescription": "サイトセレクターで各サイト名の前にファビコンを表示します。Matomo はサイトの URL からファビコンを取得して 30 日間保持するため、ユーザーのブラウザーがサイトに接続することはありません。プライベートネットワーク上のサイトは、その IP 範囲を [General] allowed_private_egress_ranges に追加するとファビコンが表示されます。",
+        "DisplayFaviconsDescription": "サイトセレクターで各サイト名の前にファビコンを表示します。Matomo はサイトの URL からファビコンを取得して %1$s 日間保持するため、ユーザーのブラウザーがサイトに接続することはありません。プライベートネットワーク上のサイトは、その IP 範囲を [General] allowed_private_egress_ranges に追加するとファビコンが表示されます。",
         "DisplaySiteIds": "サイト ID を表示",
         "DisplaySiteIdsDescription": "サイトセレクターで各サイトの行末にサイト ID を表示します。",
         "SelectorLimitNotice": "サイトセレクターは検索なしで %1$s 件のサイトを表示します。さらに表示するには、config/config.ini.php の [General] に site_selector_max_sites を設定します（例: site_selector_max_sites = 100）。"

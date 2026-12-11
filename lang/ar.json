@@ -6,7 +6,7 @@
         "Ungrouped": "دون مجموعة",
         "ToggleGroup": "إظهار أو إخفاء مواقع المجموعة %s",
         "DisplayFavicons": "عرض أيقونات المواقع",
-        "DisplayFaviconsDescription": "يعرض أيقونة كل موقع قبل اسمه في محدد المواقع. يجلب Matomo الأيقونات من عناوين URL للمواقع ويحتفظ بها لمدة 30 يومًا، ولا تتصل متصفحات مستخدميك بالمواقع أبدًا. يعرض الموقع المستضاف على شبكة خاصة أيقونته بعد إضافة نطاق عناوين IP الخاص به إلى [General] allowed_private_egress_ranges.",
+        "DisplayFaviconsDescription": "يعرض أيقونة كل موقع قبل اسمه في محدد المواقع. يجلب Matomo الأيقونات من عناوين URL للمواقع ويحتفظ بها لمدة %1$s يومًا، ولا تتصل متصفحات مستخدميك بالمواقع أبدًا. يعرض الموقع المستضاف على شبكة خاصة أيقونته بعد إضافة نطاق عناوين IP الخاص به إلى [General] allowed_private_egress_ranges.",
         "DisplaySiteIds": "عرض معرّفات المواقع",
         "DisplaySiteIdsDescription": "يعرض معرّف كل موقع في نهاية سطره في محدد المواقع.",
         "SelectorLimitNotice": "يعرض محدد المواقع %1$s مواقع دون بحث. لعرض المزيد، اضبط site_selector_max_sites في قسم [General] من config/config.ini.php، مثلًا site_selector_max_sites = 100."

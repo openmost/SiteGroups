@@ -90,6 +90,10 @@
                 var site = sites[i];
                 if (site && typeof site.idsite !== 'undefined') {
                     map[String(site.idsite)] = (site.group || '').toString();
+                    // roll-up and mobile app icons come with the groups, no favicon request for them
+                    if (site.icon) {
+                        favicons[String(site.idsite)] = String(site.icon);
+                    }
                 }
             }
         }
@@ -207,23 +211,21 @@
         return !!(window.piwik && window.piwik.siteGroupsSiteIds);
     }
 
-    // neutral globe for the websites without a reachable favicon, readable on light and dark themes
-    var PLACEHOLDER_FAVICON = 'data:image/svg+xml,' + encodeURIComponent(
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="#8a8f99" stroke-width="1.2">'
-        + '<circle cx="8" cy="8" r="6.4"/><path d="M1.6 8h12.8M8 1.6c1.8 1.9 2.6 4 2.6 6.4S9.8 12.5 8 14.4'
-        + 'M8 1.6C6.2 3.5 5.4 5.6 5.4 8s.8 4.5 2.6 6.4"/></svg>'
-    );
-
     // Favicons of the websites shown so far, as data URIs (null: the website has none). They are
     // requested in one API call for all the rows on screen, never one request per website.
     var favicons       = {};
     var faviconRequest = null;
 
     // Set as a CSS variable read by the row ::before, so no node is added inside Vue's <li>.
+    // Without favicon the variable is removed and the stylesheet shows its neutral globe.
     function setFavicon(li, favicon) {
-        var value = 'url("' + (favicon || PLACEHOLDER_FAVICON) + '")';
+        var value = favicon ? 'url("' + favicon + '")' : '';
         if (li.style.getPropertyValue(FAVICON_PROPERTY) !== value) {
-            li.style.setProperty(FAVICON_PROPERTY, value);
+            if (value) {
+                li.style.setProperty(FAVICON_PROPERTY, value);
+            } else {
+                li.style.removeProperty(FAVICON_PROPERTY);
+            }
         }
     }
 

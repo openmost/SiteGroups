@@ -57,6 +57,11 @@ class FetchFavicons extends ConsoleCommand
         $idSites = array_slice($idSites, 0, $limit);
         $total = count($idSites);
         foreach ($idSites as $index => $idSite) {
+            if (FaviconProvider::getTypeIcon($idSite)) {
+                $output->writeln(sprintf('[%d/%d] Website %d: roll-up or mobile app, its icon needs no download', $index + 1, $total, $idSite));
+                continue;
+            }
+
             $icon = $provider->refresh($idSite);
             $output->writeln(sprintf('[%d/%d] Website %d: %s', $index + 1, $total, $idSite, $icon ? $icon['mime'] : 'no favicon found'));
         }

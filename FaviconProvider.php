@@ -11,9 +11,14 @@ declare(strict_types=1);
 
 namespace Piwik\Plugins\SiteGroups;
 
+use Piwik\Access;
+use Piwik\Common;
+use Piwik\Db;
 use Piwik\Http;
 use Piwik\Log;
 use Piwik\Option;
+use Piwik\Plugins\SiteGroups\Settings\IniConfig;
+use Piwik\Plugins\SitesManager\API as SitesManagerAPI;
 use Piwik\Site;
 
 /**
@@ -32,7 +37,6 @@ class FaviconProvider
     public const MAX_ICON_BYTES = 102400;
     public const MAX_HTML_BYTES = 262144;
     public const TIMEOUT = 5;
-    public const CACHE_TTL = 2592000;
     public const MISS_CACHE_TTL = 86400;
     private const MAX_CANDIDATES = 4;
 
@@ -41,9 +45,18 @@ class FaviconProvider
     public const QUEUE_OPTION = 'SiteGroups.faviconQueue';
     public const MAX_QUEUE_SIZE = 20000;
 
+    // roll-ups, mobile apps and the other measurables have no home page to read a favicon from
+    public const FETCHABLE_TYPES = ['website', 'intranet'];
+
+    // shown instead of a favicon, same stroke as the globe placeholder of the website selector
+    private const TYPE_ICONS = [
+        'rollup' => '<path d="M8 2l6 3-6 3-6-3z"/><path d="M2 8l6 3 6-3"/><path d="M2 11l6 3 6-3"/>',
+        'mobileapp' => '<rect x="4.5" y="1.5" width="7" height="13" rx="1.5"/><path d="M7 12.5h2"/>',
+    ];
+
     /**
      * Fetches the favicon of a website now and stores it in the option table, where it survives a
-     * cache clear and the development mode, so a website is contacted once per CACHE_TTL at most.
+     * cache clear and the development mode, so a website is contacted once per [SiteGroups] favicon_refresh_days at most.
      *
      * Only called from the scheduled task and the console command: a user request never waits
      * for a tracked website.
@@ -60,7 +73,7 @@ class FaviconProvider
         $icon = $this->fetch($siteUrl);
         Option::set(self::OPTION_PREFIX . $idSite, json_encode([
             'url' => md5($siteUrl),
-            'expires' => time() + ($icon ? self::CACHE_TTL : self::MISS_CACHE_TTL),
+            'expires' => time() + ($icon ? IniConfig::getFaviconRefreshDays() * 86400 : self::MISS_CACHE_TTL),
             'mime' => $icon['mime'] ?? null,
             'data' => $icon ? base64_encode($icon['data']) : null,
         ]));
@@ -75,8 +88,34 @@ class FaviconProvider
      */
     public function queue(array $idSites): void
     {
-        $queue = array_values(array_unique(array_merge($this->getQueue(), array_map('intval', $idSites))));
+        $idSites = array_filter(array_map('intval', $idSites));
+        if (!$idSites) {
+            return;
+        }
+
+        // roll-ups and mobile apps get their icon without any download, they never wait in the queue
+        $table = Common::prefixTable('site');
+        $types = "'" . implode("','", self::FETCHABLE_TYPES) . "'";
+        $fetchable = array_map('intval', array_column(Db::fetchAll(
+            "SELECT idsite FROM `$table` WHERE idsite IN (" . implode(',', $idSites) . ") AND `type` IN ($types)"
+        ), 'idsite'));
+        if (!$fetchable) {
+            return;
+        }
+
+        $queue = array_values(array_unique(array_merge($this->getQueue(), $fetchable)));
         Option::set(self::QUEUE_OPTION, implode(',', array_slice($queue, 0, self::MAX_QUEUE_SIZE)));
+    }
+
+    /**
+     * Queues every website, at activation and update, so the selector shows the favicons from the start.
+     */
+    public function queueAllSites(): void
+    {
+        $idSites = Access::doAsSuperUser(function () {
+            return SitesManagerAPI::getInstance()->getAllSitesId();
+        });
+        $this->queue($idSites);
     }
 
     /**
@@ -124,7 +163,11 @@ class FaviconProvider
      */
     public function findStored(int $idSite, ?array &$icon): bool
     {
-        $icon = null;
+        $icon = self::getTypeIcon($idSite);
+        if ($icon) {
+            return true;
+        }
+
         $siteUrl = self::getSiteUrl($idSite);
         if ($siteUrl === '') {
             return true;
@@ -138,6 +181,31 @@ class FaviconProvider
         $icon = self::fromStoredEntry($stored);
 
         return true;
+    }
+
+    /**
+     * @return array{mime: string, data: string}|null the picto of a roll-up or a mobile app
+     */
+    public static function getTypeIcon(int $idSite): ?array
+    {
+        return self::getIconForType((string) Site::getTypeFor($idSite));
+    }
+
+    /**
+     * @return array{mime: string, data: string}|null
+     */
+    public static function getIconForType(string $type): ?array
+    {
+        $paths = self::TYPE_ICONS[$type] ?? null;
+        if (!$paths) {
+            return null;
+        }
+
+        return [
+            'mime' => 'image/svg+xml',
+            'data' => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="#8a8f99"'
+                . ' stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round">' . $paths . '</svg>',
+        ];
     }
 
     public static function toDataUri(array $icon): string
@@ -394,8 +462,15 @@ class FaviconProvider
         return $data === false ? null : ['mime' => $entry['mime'], 'data' => $data];
     }
 
+    /**
+     * @return string empty for a website without URL or a measurable that is not a website or an intranet
+     */
     private static function getSiteUrl(int $idSite): string
     {
+        if (!in_array(Site::getTypeFor($idSite), self::FETCHABLE_TYPES, true)) {
+            return '';
+        }
+
         return trim((string) Site::getMainUrlFor($idSite));
     }
 

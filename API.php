@@ -36,7 +36,8 @@ class API extends \Piwik\Plugin\API
      * Lighter than `SitesManager.getSitesWithMinimumAccess`, it only reads two columns, which is
      * what the website selector needs to group the websites it lists.
      *
-     * @return list<array{idsite: int, group: string}> An empty group means the website is ungrouped.
+     * @return list<array{idsite: int, group: string, icon?: string}> An empty group means the website is ungrouped,
+     *         `icon` is the data URI of the roll-up or mobile app icon.
      */
     public function getSiteGroups(): array
     {
@@ -49,14 +50,23 @@ class API extends \Piwik\Plugin\API
 
         $table = Common::prefixTable('site');
         $rows = Db::fetchAll(
-            "SELECT idsite, `group` FROM `$table` WHERE idsite IN (" . implode(',', $idSites) . ') ORDER BY idsite'
+            "SELECT idsite, `group`, `type` FROM `$table` WHERE idsite IN (" . implode(',', $idSites) . ') ORDER BY idsite'
         );
 
-        return array_map(static function (array $row): array {
-            return [
+        // the icons of roll-ups and mobile apps are known without download, the selector shows them at once
+        $displayFavicons = StaticContainer::get(SystemSettings::class)->areFaviconsDisplayed();
+
+        return array_map(static function (array $row) use ($displayFavicons): array {
+            $site = [
                 'idsite' => (int) $row['idsite'],
                 'group' => trim((string) $row['group']),
             ];
+            $icon = $displayFavicons ? FaviconProvider::getIconForType((string) $row['type']) : null;
+            if ($icon) {
+                $site['icon'] = FaviconProvider::toDataUri($icon);
+            }
+
+            return $site;
         }, $rows);
     }
 

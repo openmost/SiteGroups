@@ -18,6 +18,8 @@
 
 .siteSelector.piwikSelector.expanded .dropdown {
     padding: 0;
+    // the core width follows the longest website name, capped so a long name is cut with an ellipsis
+    max-width: 550px;
 
     .custom_select_search {
         margin-bottom: 0;
@@ -152,7 +154,8 @@
         height: 16px;
         margin-right: 8px;
         border-radius: 3px;
-        background: var(--sitegroup-favicon, none) center / 16px 16px no-repeat;
+        // the globe waits for the real favicon, the selector never shows an empty space
+        background: var(--sitegroup-favicon, url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20stroke%3D%22%238a8f99%22%20stroke-width%3D%221.2%22%3E%3Ccircle%20cx%3D%228%22%20cy%3D%228%22%20r%3D%226.4%22%2F%3E%3Cpath%20d%3D%22M1.6%208h12.8M8%201.6c1.8%201.9%202.6%204%202.6%206.4S9.8%2012.5%208%2014.4M8%201.6C6.2%203.5%205.4%205.6%205.4%208s.8%204.5%202.6%206.4%22%2F%3E%3C%2Fsvg%3E")) center / 16px 16px no-repeat;
         pointer-events: none;
     }
 

@@ -13,6 +13,7 @@ namespace Piwik\Plugins\SiteGroups;
 
 use Piwik\Config;
 use Piwik\Piwik;
+use Piwik\Plugins\SiteGroups\Settings\IniConfig;
 use Piwik\Settings\FieldConfig;
 use Piwik\Settings\Setting;
 
@@ -28,7 +29,7 @@ class SystemSettings extends \Piwik\Settings\Plugin\SystemSettings
     {
         $this->displayFavicons = $this->makeSetting('displayFavicons', true, FieldConfig::TYPE_BOOL, function (FieldConfig $field) {
             $field->title = Piwik::translate('SiteGroups_DisplayFavicons');
-            $field->description = Piwik::translate('SiteGroups_DisplayFaviconsDescription');
+            $field->description = Piwik::translate('SiteGroups_DisplayFaviconsDescription', IniConfig::getFaviconRefreshDays());
             $field->uiControl = FieldConfig::UI_CONTROL_CHECKBOX;
         });
 

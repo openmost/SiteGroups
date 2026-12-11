@@ -1,5 +1,13 @@
 ## Changelog
 
+### v5.3.1
+
+- Favicons are only fetched for websites and intranets. Roll-ups and mobile apps show a dedicated icon at once, without request or queue, other measurables the neutral globe.
+- The neutral globe is shown while a favicon is loading, instead of an empty space.
+- The website selector widens to fit the longest website name, up to 550px, longer names end with an ellipsis.
+- Updating the plugin queues the favicons of every website, as activating it does.
+- New optional `[SiteGroups]` section in `config/config.ini.php`: `favicon_refresh_days` (30 by default) and `favicon_batch_size` (200 websites per hourly run by default).
+
 ### v5.3.0
 
 - The website selector shows the favicon of each website before its name, the website id moves to the end of the row.

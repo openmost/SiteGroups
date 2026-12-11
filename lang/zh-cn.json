@@ -6,7 +6,7 @@
         "Ungrouped": "未分组",
         "ToggleGroup": "显示或隐藏分组 %s 中的网站",
         "DisplayFavicons": "显示网站图标",
-        "DisplayFaviconsDescription": "在网站选择器中，在每个网站名称前显示其图标。Matomo 从网站 URL 获取图标并保存 30 天，用户的浏览器从不直接访问这些网站。托管在私有网络中的网站，需将其 IP 范围加入 [General] allowed_private_egress_ranges 后才会显示图标。",
+        "DisplayFaviconsDescription": "在网站选择器中，在每个网站名称前显示其图标。Matomo 从网站 URL 获取图标并保存 %1$s 天，用户的浏览器从不直接访问这些网站。托管在私有网络中的网站，需将其 IP 范围加入 [General] allowed_private_egress_ranges 后才会显示图标。",
         "DisplaySiteIds": "显示网站 ID",
         "DisplaySiteIdsDescription": "在网站选择器中每个网站所在行的末尾显示其 ID。",
         "SelectorLimitNotice": "网站选择器在不搜索时显示 %1$s 个网站。要显示更多，请在 config/config.ini.php 的 [General] 部分设置 site_selector_max_sites，例如 site_selector_max_sites = 100。"
