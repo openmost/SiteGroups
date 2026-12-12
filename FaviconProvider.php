@@ -108,6 +108,25 @@ class FaviconProvider
     }
 
     /**
+     * Forgets the stored favicon of the given websites and queues them, so a favicon changed on a
+     * website is fetched again by the next scheduled task run instead of after favicon_refresh_days.
+     *
+     * @param int[] $idSites
+     * @return int[] the websites queued, roll-ups and mobile apps are left out as they have no favicon to fetch
+     */
+    public function invalidate(array $idSites): array
+    {
+        $idSites = array_values(array_unique(array_filter(array_map('intval', $idSites))));
+        foreach ($idSites as $idSite) {
+            Option::delete(self::OPTION_PREFIX . $idSite);
+        }
+
+        $this->queue($idSites);
+
+        return array_values(array_intersect($idSites, $this->getQueue()));
+    }
+
+    /**
      * Queues every website, at activation and update, so the selector shows the favicons from the start.
      */
     public function queueAllSites(): void
@@ -116,6 +135,17 @@ class FaviconProvider
             return SitesManagerAPI::getInstance()->getAllSitesId();
         });
         $this->queue($idSites);
+    }
+
+    /**
+     * Takes websites out of the queue, once the console command has fetched them itself.
+     *
+     * @param int[] $idSites
+     */
+    public function dequeue(array $idSites): void
+    {
+        $queue = array_diff($this->getQueue(), array_map('intval', $idSites));
+        Option::set(self::QUEUE_OPTION, implode(',', $queue));
     }
 
     /**

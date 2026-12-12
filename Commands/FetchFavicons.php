@@ -26,8 +26,8 @@ class FetchFavicons extends ConsoleCommand
     {
         $this->setName('sitegroups:fetch-favicons');
         $this->setDescription('Fetches the favicons shown in the website selector: the queued websites, or every website with --all.');
-        $this->addNoValueOption('all', null, 'Fetch the favicon of every website again, not only the queued ones.');
-        $this->addRequiredValueOption('idsite', null, 'Comma separated website ids to fetch.');
+        $this->addNoValueOption('all', null, 'Fetch the favicon of every website again, even the ones already stored.');
+        $this->addRequiredValueOption('idsite', null, 'Comma separated website ids to fetch again, even when their favicon is already stored.');
         $this->addRequiredValueOption('limit', null, 'Fetch this many websites at most, to work through a large instance in several runs.');
     }
 
@@ -51,6 +51,9 @@ class FetchFavicons extends ConsoleCommand
         } else {
             $idSites = $provider->processQueue($limit);
             $output->writeln(sprintf('%d queued website(s) processed, %d left in the queue.', count($idSites), count($provider->getQueue())));
+            if (!$idSites) {
+                $output->writeln('Every favicon is up to date. To fetch some again, use --idsite=1,2,3 or --all, or sitegroups:invalidate-favicons to let the hourly task do it.');
+            }
             return self::SUCCESS;
         }
 
@@ -65,6 +68,7 @@ class FetchFavicons extends ConsoleCommand
             $icon = $provider->refresh($idSite);
             $output->writeln(sprintf('[%d/%d] Website %d: %s', $index + 1, $total, $idSite, $icon ? $icon['mime'] : 'no favicon found'));
         }
+        $provider->dequeue($idSites);
 
         return self::SUCCESS;
     }
