@@ -43,10 +43,21 @@ To fetch the favicons right away (after adding many websites for example):
 ```bash
 ./console sitegroups:fetch-favicons          # the websites waiting for their favicon
 ./console sitegroups:fetch-favicons --all    # every website
+./console sitegroups:fetch-favicons --idsite=3,7   # some websites, even if their favicon is already stored
 ./console sitegroups:fetch-favicons --all --limit=500   # in batches, on a very large instance
 ```
 
-The task and the command do nothing while **Display website favicons** is off.
+Without option, the command only fetches the websites waiting in the queue, so it reports 0 once every favicon is stored. When a website changes its favicon, fetch it again with `--idsite`, or invalidate it and let the hourly task fetch it:
+
+```bash
+./console sitegroups:invalidate-favicons --idsite=3,7          # forgotten and queued for the next hourly run
+./console sitegroups:invalidate-favicons --idsite=3,7 --fetch  # forgotten and fetched now
+./console sitegroups:invalidate-favicons --all                 # every website, after a redesign of many sites for example
+```
+
+An invalidated website shows the neutral globe until its favicon is fetched again.
+
+The task and the fetching do nothing while **Display website favicons** is off.
 
 On an instance where websites are rarely added, contact the websites less often, or process larger batches on a large instance, in the optional `[SiteGroups]` section of the Matomo configuration:
 

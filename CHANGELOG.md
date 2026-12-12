@@ -1,5 +1,10 @@
 ## Changelog
 
+## v6.1.2
+
+- New command `./console sitegroups:invalidate-favicons` (`--idsite=1,2,3` or `--all`, `--fetch` to fetch them at once) to fetch again the favicon of a website that changed it, without waiting 30 days.
+- `./console sitegroups:fetch-favicons` explains how to fetch stored favicons again when the queue is empty, and the websites it fetches with `--idsite` or `--all` leave the queue.
+
 ## v6.1.1
 
 - Favicons are only fetched for websites and intranets. Roll-ups and mobile apps show a dedicated icon at once, without request or queue, other measurables the neutral globe.
